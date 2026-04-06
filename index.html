@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>SkyooM Jancky - 最終宣告</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: #000;
+            color: #ff0000;
+            font-family: 'serif';
+            overflow: hidden;
+            cursor: none;
+        }
+
+        /* 偽のローディング画面 */
+        #loading {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            z-index: 5000; cursor: default;
+        }
+
+        .loader {
+            border: 5px solid #333;
+            border-top: 5px solid #f00;
+            border-radius: 50%;
+            width: 50px; height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* 確認コンテナ */
+        #confirm-box {
+            display: none; text-align: center;
+        }
+
+        /* ピエロ画像の設定 */
+        .piero-img {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100vw; height: 100vh;
+            object-fit: cover;
+            display: none;
+            z-index: 50;
+        }
+
+        /* グリッチ・反転・揺れ効果 */
+        .glitch-heavy {
+            animation: shake 0.01s infinite;
+            filter: invert(1) contrast(5) hue-rotate(90deg) blur(2px);
+        }
+
+        @keyframes shake {
+            0% { transform: translate(-50%, -50%) translate(15px, 15px); }
+            25% { transform: translate(-50%, -50%) translate(-15px, -15px); }
+            50% { transform: translate(-50%, -50%) translate(20px, -10px); }
+            75% { transform: translate(-50%, -50%) translate(-20px, 10px); }
+            100% { transform: translate(-50%, -50%) translate(15px, 0px); }
+        }
+
+        /* 精神汚染ログ */
+        #log-area {
+            position: absolute; top: 10px; left: 10px;
+            font-size: 1.8rem; z-index: 10; line-height: 1.2;
+            text-shadow: 0 0 10px #f00;
+        }
+
+        /* 偽のブルースクリーン */
+        #bsod {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: #0000aa; color: #fff;
+            font-family: 'Courier New', monospace;
+            padding: 50px; box-sizing: border-box;
+            display: none; z-index: 10000;
+        }
+
+        #final-voice { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="loading">
+        <div id="confirm-box">
+            <h1 style="font-size: 5rem; color: #f00; text-shadow: 0 0 20px #f00;">警告：トラウマ注意</h1>
+            <p style="font-size: 1.8rem; color: #fff;">「SkyooM Jancky：トラウマ版」は、大人でも泣き出すような、<br>非常に過激なホラー演出を含みます。</p>
+            <div style="border: 2px solid #f00; padding: 30px; margin: 30px; background: #111;">
+                <p style="font-size: 2rem;">心臓発作、トラウマ、光過敏性発作の危険があります。<br>承知の上で実行しますか？</p>
+                <p style="font-size: 3rem;">[ K ] を押して、地獄を見る</p>
+            </div>
+        </div>
+        <div id="loader-icon">
+            <div class="loader"></div>
+            <p>システムを汚染中...</p>
+        </div>
+    </div>
+
+    <img id="img0" class="piero-img" src="img0.png" alt="P0">
+    <img id="img1" class="piero-img" src="img1.png" alt="P1">
+    <img id="img2" class="piero-img" src="img2.png" alt="P2">
+    <img id="img3" class="piero-img" src="img3.png" alt="P3">
+
+    <div id="log-area"></div>
+
+    <div id="bsod">
+        <h1>:(</h1>
+        <br>
+        <p>問題が発生したため、PCを再起動する必要があります。</p>
+        <p>エラー情報を収集しています。自動的に再起動します。</p>
+        <p>0% 完了</p>
+        <br><br>
+        <p style="font-size: 0.8rem;">詳細については、後でオンラインでこのエラーを検索できます: SYSTEM_POISONED_BY_SKYoomJancky</p>
+        <p style="font-size: 3rem; color: #0000aa; background: #0000aa;">あそんでくれて、ありがとう</p>
+    </div>
+
+    <script>
+        const images = [
+            document.getElementById('img0'),
+            document.getElementById('img1'),
+            document.getElementById('img2'),
+            document.getElementById('img3')
+        ];
+        const logArea = document.getElementById('log-area');
+        const bsod = document.getElementById('bsod');
+
+        // 3秒後に確認画面を表示
+        setTimeout(() => {
+            document.getElementById('loader-icon').style.display = 'none';
+            document.getElementById('confirm-box').style.display = 'block';
+        }, 3000);
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'k') {
+                if(document.getElementById('loading').style.display !== 'none') {
+                    document.getElementById('loading').style.display = 'none';
+                    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+                    startTrauma();
+                }
+            }
+        });
+
+        function startTrauma() {
+            startInfectionLogs();
+            // ログ開始から5秒後にジャンプスケア
+            setTimeout(jumpscareLoop, 5000);
+        }
+
+        const infectionMsgs = [
+            "SkyooM Jancky がシステムに定着しました",
+            "あなたの恐怖を解析中...",
+            "泣かないで、大人でしょ？",
+            "カメラの向こうで、誰かが見てるよ",
+            "あなたの家の住所を取得しました",
+            "家族の連絡先を暗号化します",
+            "もう、逃げ場所なんてない",
+            "あそぼうあそぼうあそぼうあそぼう",
+            "死、死、死、死、死、死、死、死、死",
+            "地獄へようこそ地獄へようこそ地獄へようこそ",
+            "後ろ後ろ後ろ後ろ後ろ後ろ後ろ後ろ"
+        ];
+
+        function startInfectionLogs() {
+            let i = 0;
+            const logInterval = setInterval(() => {
+                const p = document.createElement('div');
+                p.textContent = ">> " + infectionMsgs[i % infectionMsgs.length];
+                // メッセージが後半になるほど白く、大きく
+                if(i > 8) { p.style.color = "#fff"; p.style.fontSize = "2.5rem"; }
+                logArea.appendChild(p);
+                i++;
+                if(i > 50) clearInterval(logInterval);
+            }, 80);
+        }
+
+        function jumpscareLoop() {
+            let count = 0;
+            const maxJumps = 40; // ジャンプスケアの回数
+
+            const jumpInterval = setInterval(() => {
+                // 前の画像を消す
+                images.forEach(img => img.style.display = 'none');
+                
+                // ランダムに画像を選ぶ
+                const currentImg = images[Math.floor(Math.random() * images.length)];
+                currentImg.style.display = 'block';
+
+                // 激しいグリッチとノイズ
+                if(Math.random() > 0.3) {
+                    currentImg.classList.add('glitch-heavy');
+                    playTortureNoise();
+                } else {
+                    currentImg.classList.remove('glitch-heavy');
+                }
+
+                // 画面を赤くフラッシュ
+                document.body.style.backgroundColor = count % 2 === 0 ? "#f00" : "#000";
+
+                count++;
+                if(count > maxJumps) {
+                    clearInterval(jumpInterval);
+                    images.forEach(img => img.style.display = 'none');
+                    triggerBsod();
+                }
+            }, 100); // 0.1秒ごとに画像切り替え（超高速）
+        }
+
+        function triggerBsod() {
+            document.body.style.backgroundColor = "#0000aa";
+            bsod.style.display = 'block';
+            
+            // 10秒後に画面を真っ暗にしてフリーズ
+            setTimeout(() => {
+                document.body.innerHTML = "";
+                document.body.style.backgroundColor = "#000";
+            }, 10000);
+        }
+
+        // 精神を削るような不快なノイズ
+        function playTortureNoise() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            
+            // 不規則な波形
+            osc.type = Math.random() > 0.5 ? 'sawtooth' : 'square';
+            // 不快な高周波
+            osc.frequency.setValueAtTime(Math.random() * 5000 + 1000, ctx.currentTime);
+            
+            gain.gain.setValueAtTime(0.1, ctx.currentTime); // 音量は注意
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+            
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.1);
+        }
+    </script>
+</body>
+</html>
